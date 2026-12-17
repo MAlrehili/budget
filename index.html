@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توزيع الالتزامات والمصاريف</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --subcard: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --blue: #2563eb;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .salary-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .salary-box label { font-weight: 600; font-size: 14px; }
+    .salary-box input {
+      width: 140px;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      background: #fff;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat .title { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat .val { font-size: 17px; font-weight: 800; }
+    .surplus { color: var(--green); }
+    .deficit { color: #dc2626; }
+
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-blue { background: var(--blue); }
+    .dot-green { background: var(--green); }
+    .edit-inline {
+      border: 1px dashed transparent;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 6px;
+      border-radius: 6px;
+      width: 100%;
+    }
+    .edit-inline:hover, .edit-inline:focus {
+      border-color: #cbd5e1;
+      background: var(--subcard);
+      outline: none;
+    }
+    .sec-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .item-card {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .item-name {
+      font-size: 14px !important;
+      font-weight: 600 !important;
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .max-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .max-input {
+      width: 74px;
+      padding: 5px 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+      background: #fff;
+    }
+    .val-input {
+      width: 96px;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      background: #fff;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--text);
+      cursor: pointer;
+    }
+    .slider-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .btn-del {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .btn-del:hover { color: #dc2626; background: #fee2e2; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--subcard); }
+    .btn-reset { color: #4b5563; }
+
+    .note {
+      margin-top: 16px;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>توزيع الالتزامات والمصاريف</h1>
+
+    <div class="salary-box">
+      <label for="salaryInput">الراتب / الدخل</label>
+      <input type="number" id="salaryInput" min="0" step="100" />
+    </div>
+
+    <div class="summary">
+      <div class="stat">
+        <div class="title">إجمالي المخصص</div>
+        <div class="val" id="totalAllocated">0</div>
+      </div>
+      <div class="stat">
+        <div class="title">نسبة التوزيع</div>
+        <div class="val" id="totalPercent">0%</div>
+      </div>
+      <div class="stat">
+        <div class="title">الفائض / المتبقي</div>
+        <div class="val surplus" id="surplusVal">0</div>
+      </div>
+    </div>
+
+    <div id="sectionsContainer"></div>
+
+    <div class="actions">
+      <button class="btn" onclick="addItem('obligations')">+ إضافة التزام / فاتورة</button>
+      <button class="btn" onclick="addItem('living')">+ إضافة مصروف معيشي</button>
+      <button class="btn btn-reset" onclick="resetBlank()">تفريغ / إعادة ضبط</button>
+    </div>
+
+    <div class="note">
+      يتم احتساب الفائض تلقائياً بطرح المصروفات والالتزامات المحددة من الدخل. يمكنك تعديل اسم القائمة أو البند، وقيمته بالسحب أو الكتابة المباشرة، والحد الأقصى للشريط. يتم حفظ التعديلات تلقائياً في متصفحك.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "blank_budget_allocator_v1";
+
+    const defaultState = {
+      salary: 10000,
+      sections: [
+        {
+          id: "obligations",
+          title: "قائمة رئيسية 1 (فارغة - عدّل الاسم)",
+          color: "blue",
+          collapsed: false,
+          items: [
+            { id: crypto.randomUUID(), name: "", value: 0, max: 3000 }
+          ]
+        },
+        {
+          id: "living",
+          title: "قائمة رئيسية 2 (فارغة - عدّل الاسم)",
+          color: "green",
+          collapsed: false,
+          items: [
+            { id: crypto.randomUUID(), name: "", value: 0, max: 3000 }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmt(num) {
+      return Number(num || 0).toLocaleString("en-US");
+    }
+
+    function render() {
+      const salaryInput = document.getElementById("salaryInput");
+      salaryInput.value = state.salary;
+
+      const container = document.getElementById("sectionsContainer");
+      container.innerHTML = "";
+
+      let grandTotal = 0;
+
+      state.sections.forEach((sec, sIdx) => {
+        const secTotal = sec.items.reduce((sum, it) => sum + Number(it.value || 0), 0);
+        grandTotal += secTotal;
+        const secPct = state.salary > 0 ? Math.round((secTotal / state.salary) * 100) : 0;
+
+        const secEl = document.createElement("div");
+        secEl.className = "section";
+
+        const headEl = document.createElement("div");
+        headEl.className = "section-head";
+        headEl.innerHTML = `
+          <div class="section-title-wrap">
+            <span class="dot ${sec.color === "blue" ? "dot-blue" : "dot-green"}"></span>
+            <input class="edit-inline" type="text" placeholder="اكتب اسم القائمة الرئيسية..." value="${escapeHtml(sec.title)}"
+              oninput="updateSectionTitle(${sIdx}, this.value)" />
+          </div>
+          <div class="sec-meta">
+            <span>${secPct}%</span>
+            <span>${fmt(secTotal)}</span>
+            <button class="btn-del" title="طي/فتح" onclick="toggleCollapse(${sIdx})">${sec.collapsed ? "⌄" : "⌃"}</button>
+          </div>
+        `;
+        secEl.appendChild(headEl);
+
+        if (!sec.collapsed) {
+          sec.items.forEach((item, iIdx) => {
+            const maxVal = Math.max(0, Number(item.max || 0));
+            const curVal = Math.max(0, Number(item.value || 0));
+            const sliderMax = Math.max(maxVal, curVal, 100);
+
+            const itemEl = document.createElement("div");
+            itemEl.className = "item-card";
+            itemEl.innerHTML = `
+              <div class="item-top">
+                <input class="edit-inline item-name" type="text" placeholder="اكتب اسم البند الفرعي..." value="${escapeHtml(item.name)}"
+                  oninput="updateItemName(${sIdx}, ${iIdx}, this.value)" />
+                <button class="btn-del" title="حذف البند" onclick="deleteItem(${sIdx}, ${iIdx})">×</button>
+              </div>
+              <div class="controls-row">
+                <input class="val-input" type="number" min="0" value="${curVal}"
+                  oninput="updateItemValue(${sIdx}, ${iIdx}, this.value)" />
+                <div class="max-box">
+                  <span>الحد:</span>
+                  <input class="max-input" type="number" min="1" value="${maxVal || 3000}"
+                    oninput="updateItemMax(${sIdx}, ${iIdx}, this.value)" />
+                </div>
+              </div>
+              <input type="range" min="0" max="${sliderMax}" step="10" value="${Math.min(curVal, sliderMax)}"
+                oninput="updateItemValue(${sIdx}, ${iIdx}, this.value)" />
+              <div class="slider-foot">
+                <span>0</span>
+                <span>الحد الأقصى للشريط: ${fmt(maxVal || 3000)}</span>
+              </div>
+            `;
+            secEl.appendChild(itemEl);
+          });
+        }
+
+        container.appendChild(secEl);
+      });
+
+      const pctTotal = state.salary > 0 ? Math.round((grandTotal / state.salary) * 100) : 0;
+      const surplus = Number(state.salary || 0) - grandTotal;
+
+      document.getElementById("totalAllocated").textContent = fmt(grandTotal);
+      document.getElementById("totalPercent").textContent = `${pctTotal}%`;
+
+      const surplusEl = document.getElementById("surplusVal");
+      surplusEl.textContent = fmt(surplus);
+      surplusEl.className = `val ${surplus >= 0 ? "surplus" : "deficit"}`;
+
+      saveState();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    document.getElementById("salaryInput").addEventListener("input", (e) => {
+      state.salary = Math.max(0, Number(e.target.value || 0));
+      saveState();
+      updateSummaryOnly();
+    });
+
+    function updateSummaryOnly() {
+      let grandTotal = 0;
+      state.sections.forEach((sec) => {
+        const secTotal = sec.items.reduce((sum, it) => sum + Number(it.value || 0), 0);
+        grandTotal += secTotal;
+      });
+      const pctTotal = state.salary > 0 ? Math.round((grandTotal / state.salary) * 100) : 0;
+      const surplus = Number(state.salary || 0) - grandTotal;
+
+      document.getElementById("totalAllocated").textContent = fmt(grandTotal);
+      document.getElementById("totalPercent").textContent = `${pctTotal}%`;
+      const surplusEl = document.getElementById("surplusVal");
+      surplusEl.textContent = fmt(surplus);
+      surplusEl.className = `val ${surplus >= 0 ? "surplus" : "deficit"}`;
+      render();
+    }
+
+    window.updateSectionTitle = (sIdx, val) => {
+      state.sections[sIdx].title = val;
+      saveState();
+    };
+
+    window.toggleCollapse = (sIdx) => {
+      state.sections[sIdx].collapsed = !state.sections[sIdx].collapsed;
+      render();
+    };
+
+    window.updateItemName = (sIdx, iIdx, val) => {
+      state.sections[sIdx].items[iIdx].name = val;
+      saveState();
+    };
+
+    window.updateItemValue = (sIdx, iIdx, val) => {
+      state.sections[sIdx].items[iIdx].value = Math.max(0, Number(val || 0));
+      render();
+    };
+
+    window.updateItemMax = (sIdx, iIdx, val) => {
+      state.sections[sIdx].items[iIdx].max = Math.max(1, Number(val || 1));
+      render();
+    };
+
+    window.addItem = (secId) => {
+      const sec = state.sections.find((s) => s.id === secId);
+      if (!sec) return;
+      sec.collapsed = false;
+      sec.items.push({ id: crypto.randomUUID(), name: "", value: 0, max: 3000 });
+      render();
+    };
+
+    window.deleteItem = (sIdx, iIdx) => {
+      state.sections[sIdx].items.splice(iIdx, 1);
+      render();
+    };
+
+    window.resetBlank = () => {
+      state = {
+        salary: 0,
+        sections: [
+          { id: "obligations", title: "", color: "blue", collapsed: false, items: [] },
+          { id: "living", title: "", color: "green", collapsed: false, items: [] }
+        ]
+      };
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
